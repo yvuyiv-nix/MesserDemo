@@ -1,0 +1,117 @@
+﻿@page "/market"
+@using Fluxor
+@using MesserDemo.Store.MarketData
+@using MesserDemo.Components.Market
+@rendermode InteractiveServer
+@inject IDispatcher Dispatcher
+@inject IStore Store
+@inject IState<MarketDataState> MarketDataState
+@implements IDisposable
+
+<PageTitle>Market Data</PageTitle>
+
+<div class="market-container">
+    <header class="market-header">
+        <h1>📊 Live Market Data</h1>
+        <button class="btn btn-primary" @onclick="RefreshMarketData" disabled="@MarketDataState.Value.IsLoading">
+            @if (MarketDataState.Value.IsLoading)
+            {
+                <span>Loading...</span>
+            }
+            else
+            {
+                <span>🔄 Refresh Data</span>
+            }
+        </button>
+    </header>
+
+    @if (!string.IsNullOrEmpty(MarketDataState.Value.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">
+            Error: @MarketDataState.Value.ErrorMessage
+        </div>
+    }
+
+    @if (MarketDataState.Value.LastRefreshed != DateTime.MinValue)
+    {
+        <div class="market-info">
+            Last updated: @MarketDataState.Value.LastRefreshed.ToString("g")
+        </div>
+    }
+
+    <div class="market-content">
+        <div class="market-section">
+            <MarketIndicesComponent />
+        </div>
+        <div class="market-section">
+            <TopMoversComponent />
+        </div>
+    </div>
+
+    <div class="market-section">
+        <StockDetailsComponent />
+    </div>
+</div>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await Store.InitializeAsync();
+        this.MarketDataState.StateChanged += this.MarketDataState_StateChanged;
+        Dispatcher.Dispatch(new FetchMarketDataAction());
+    }
+
+    private void RefreshMarketData()
+    {
+        Dispatcher.Dispatch(new FetchMarketDataAction());
+    }
+
+    private void MarketDataState_StateChanged(object? sender, EventArgs e)
+    {
+        this.StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        this.MarketDataState.StateChanged -= MarketDataState_StateChanged;
+    }
+}
+
+<style>
+    .market-container {
+        padding: 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .market-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .market-header h1 {
+        margin: 0;
+        font-size: 2rem;
+    }
+
+    .market-info {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-bottom: 20px;
+    }
+
+    .market-content {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .market-section {
+        width: 100%;
+    }
+</style>

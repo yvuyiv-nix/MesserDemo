@@ -1,0 +1,173 @@
+﻿@using Fluxor
+@using MesserDemo.Store.MarketData
+@inject IState<MarketDataState> MarketDataState
+@inject IDispatcher Dispatcher
+@implements IDisposable
+
+<div class="stock-details-card card">
+    <div class="card-header">
+        <h5 class="mb-0">All Stocks</h5>
+    </div>
+    <div class="card-body p-0">
+        @if (MarketDataState.Value.MarketSummary?.Stocks == null || MarketDataState.Value.MarketSummary.Stocks.Count == 0)
+        {
+            <p class="text-muted p-3">No stock data available</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Company Name</th>
+                            <th class="text-right">Price</th>
+                            <th class="text-right">Change</th>
+                            <th class="text-right">Volume</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var stock in MarketDataState.Value.MarketSummary.Stocks)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@stock.Symbol</strong>
+                                </td>
+                                <td>@stock.Name</td>
+                                <td class="text-right">
+                                    <span class="price-badge">@(stock.Price.ToString("N2"))</span>
+                                </td>
+                                <td class="text-right">
+                                    <span class="change-badge @(stock.ChangePercent >= 0 ? "up" : "down")">
+                                        @if (stock.ChangePercent >= 0)
+                                        {
+                                            <span>+@stock.Change.ToString("N2") (+@stock.ChangePercent.ToString("N2")%)</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@stock.Change.ToString("N2") (@stock.ChangePercent.ToString("N2")%)</span>
+                                        }
+                                    </span>
+                                </td>
+                                <td class="text-right">
+                                    <span class="volume-text">@FormatVolume(stock.Volume)</span>
+                                </td>
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => RefreshStock(stock.Symbol)">
+                                        ↻
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        this.MarketDataState.StateChanged += this.MarketDataState_StateChanged;
+    }
+
+    private void RefreshStock(string symbol)
+    {
+        Dispatcher.Dispatch(new RefreshStockQuoteAction { Symbol = symbol });
+    }
+
+    private void MarketDataState_StateChanged(object? sender, EventArgs e)
+    {
+        this.StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        this.MarketDataState.StateChanged -= MarketDataState_StateChanged;
+    }
+
+    private string FormatVolume(long volume)
+    {
+        return volume switch
+        {
+            >= 1_000_000_000 => (volume / 1_000_000_000m).ToString("N2") + "B",
+            >= 1_000_000 => (volume / 1_000_000m).ToString("N2") + "M",
+            >= 1_000 => (volume / 1_000m).ToString("N2") + "K",
+            _ => volume.ToString("N0")
+        };
+    }
+}
+
+<style>
+    .stock-details-card {
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        border: none;
+        margin-top: 20px;
+    }
+
+    .table {
+        font-size: 0.95rem;
+    }
+
+    .table thead th {
+        border-bottom: 2px solid #dee2e6;
+        background-color: #f8f9fa;
+        font-weight: 600;
+        color: #495057;
+        padding: 12px;
+    }
+
+    .table tbody td {
+        padding: 12px;
+        vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .price-badge {
+        background-color: #e7f3ff;
+        color: #0066cc;
+        padding: 4px 8px;
+        border-radius: 3px;
+        font-weight: 600;
+    }
+
+    .change-badge {
+        padding: 4px 8px;
+        border-radius: 3px;
+        font-weight: 600;
+    }
+
+    .change-badge.up {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .change-badge.down {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .volume-text {
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+    .btn-outline-secondary:hover {
+        background-color: #6c757d;
+        border-color: #6c757d;
+        color: white;
+    }
+
+    .text-right {
+        text-align: right;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+</style>

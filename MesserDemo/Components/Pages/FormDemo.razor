@@ -1,0 +1,372 @@
+@page "/form-demo"
+@using System.ComponentModel.DataAnnotations
+@rendermode InteractiveServer
+
+<PageTitle>Form Demo</PageTitle>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">User Registration Form</h4>
+                </div>
+                <div class="card-body">
+                    <EditForm Model="@formModel" OnValidSubmit="@HandleSubmit" OnInvalidSubmit="@HandleInvalidSubmit">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="alert alert-danger" role="alert" />
+
+                        <!-- Personal Information Section -->
+                        <fieldset class="mb-4">
+                            <legend class="text-muted mb-3">Personal Information</legend>
+
+                            <!-- First Name -->
+                            <div class="mb-3">
+                                <label for="firstName" class="form-label">First Name</label>
+                                <InputText id="firstName" class="form-control" 
+                                    @bind-Value="formModel.FirstName" placeholder="Enter your first name" />
+                                <ValidationMessage For="@(() => formModel.FirstName)" class="text-danger small" />
+                            </div>
+
+                            <!-- Last Name -->
+                            <div class="mb-3">
+                                <label for="lastName" class="form-label">Last Name</label>
+                                <InputText id="lastName" class="form-control" 
+                                    @bind-Value="formModel.LastName" placeholder="Enter your last name" />
+                                <ValidationMessage For="@(() => formModel.LastName)" class="text-danger small" />
+                            </div>
+
+                            <!-- Email -->
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email Address</label>
+                                <InputText type="email" id="email" class="form-control" 
+                                    @bind-Value="formModel.Email" placeholder="your.email@example.com" />
+                                <ValidationMessage For="@(() => formModel.Email)" class="text-danger small" />
+                            </div>
+
+                            <!-- Phone Number -->
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <InputText id="phone" class="form-control" 
+                                    @bind-Value="formModel.PhoneNumber" placeholder="(555) 123-4567" />
+                                <ValidationMessage For="@(() => formModel.PhoneNumber)" class="text-danger small" />
+                            </div>
+                        </fieldset>
+
+                        <!-- Address Section -->
+                        <fieldset class="mb-4">
+                            <legend class="text-muted mb-3">Address</legend>
+
+                            <!-- Street Address -->
+                            <div class="mb-3">
+                                <label for="address" class="form-label">Street Address</label>
+                                <InputText id="address" class="form-control" 
+                                    @bind-Value="formModel.Address" placeholder="123 Main Street" />
+                                <ValidationMessage For="@(() => formModel.Address)" class="text-danger small" />
+                            </div>
+
+                            <!-- City and State -->
+                            <div class="row mb-3">
+                                <div class="col-md-8">
+                                    <label for="city" class="form-label">City</label>
+                                    <InputText id="city" class="form-control" 
+                                        @bind-Value="formModel.City" placeholder="New York" />
+                                    <ValidationMessage For="@(() => formModel.City)" class="text-danger small" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="state" class="form-label">State</label>
+                                    <InputText id="state" class="form-control" 
+                                        @bind-Value="formModel.State" placeholder="NY" maxlength="2" />
+                                    <ValidationMessage For="@(() => formModel.State)" class="text-danger small" />
+                                </div>
+                            </div>
+
+                            <!-- ZIP Code -->
+                            <div class="mb-3">
+                                <label for="zipCode" class="form-label">ZIP Code</label>
+                                <InputText id="zipCode" class="form-control" 
+                                    @bind-Value="formModel.ZipCode" placeholder="10001" />
+                                <ValidationMessage For="@(() => formModel.ZipCode)" class="text-danger small" />
+                            </div>
+                        </fieldset>
+
+                        <!-- Account Section -->
+                        <fieldset class="mb-4">
+                            <legend class="text-muted mb-3">Account</legend>
+
+                            <!-- Username -->
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <InputText id="username" class="form-control" 
+                                    @bind-Value="formModel.Username" placeholder="Enter username" />
+                                <ValidationMessage For="@(() => formModel.Username)" class="text-danger small" />
+                                <small class="form-text text-muted">3-20 characters, alphanumeric</small>
+                            </div>
+
+                            <!-- Password -->
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <InputText type="password" id="password" class="form-control" 
+                                    @bind-Value="formModel.Password" placeholder="Enter password" />
+                                <ValidationMessage For="@(() => formModel.Password)" class="text-danger small" />
+                                <small class="form-text text-muted">Minimum 8 characters, must include uppercase, lowercase, number, and special character</small>
+                            </div>
+
+                            <!-- Confirm Password -->
+                            <div class="mb-3">
+                                <label for="confirmPassword" class="form-label">Confirm Password</label>
+                                <InputText type="password" id="confirmPassword" class="form-control" 
+                                    @bind-Value="formModel.ConfirmPassword" placeholder="Confirm password" />
+                                <ValidationMessage For="@(() => formModel.ConfirmPassword)" class="text-danger small" />
+                            </div>
+                        </fieldset>
+
+                        <!-- Professional Section -->
+                        <fieldset class="mb-4">
+                            <legend class="text-muted mb-3">Professional Information</legend>
+
+                            <!-- Occupation -->
+                            <div class="mb-3">
+                                <label for="occupation" class="form-label">Occupation</label>
+                                <InputSelect id="occupation" class="form-select" 
+                                    @bind-Value="formModel.Occupation">
+                                    <option value="">-- Select an occupation --</option>
+                                    <option value="Software Engineer">Software Engineer</option>
+                                    <option value="Data Analyst">Data Analyst</option>
+                                    <option value="Product Manager">Product Manager</option>
+                                    <option value="Designer">Designer</option>
+                                    <option value="Sales Representative">Sales Representative</option>
+                                    <option value="Other">Other</option>
+                                </InputSelect>
+                                <ValidationMessage For="@(() => formModel.Occupation)" class="text-danger small" />
+                            </div>
+
+                            <!-- Years of Experience -->
+                            <div class="mb-3">
+                                <label for="experience" class="form-label">Years of Experience</label>
+                                <InputNumber id="experience" class="form-control" 
+                                    @bind-Value="formModel.YearsOfExperience" min="0" max="70" />
+                                <ValidationMessage For="@(() => formModel.YearsOfExperience)" class="text-danger small" />
+                            </div>
+
+                            <!-- Annual Salary -->
+                            <div class="mb-3">
+                                <label for="salary" class="form-label">Annual Salary ($)</label>
+                                <InputNumber id="salary" class="form-control" 
+                                    @bind-Value="formModel.AnnualSalary" min="0" />
+                                <ValidationMessage For="@(() => formModel.AnnualSalary)" class="text-danger small" />
+                            </div>
+                        </fieldset>
+
+                        <!-- Preferences Section -->
+                        <fieldset class="mb-4">
+                            <legend class="text-muted mb-3">Preferences</legend>
+
+                            <!-- Birth Date -->
+                            <div class="mb-3">
+                                <label for="birthDate" class="form-label">Date of Birth</label>
+                                <InputDate id="birthDate" class="form-control" 
+                                    @bind-Value="formModel.DateOfBirth" />
+                                <ValidationMessage For="@(() => formModel.DateOfBirth)" class="text-danger small" />
+                            </div>
+
+                            <!-- Country -->
+                            <div class="mb-3">
+                                <label for="country" class="form-label">Country</label>
+                                <InputSelect id="country" class="form-select" 
+                                    @bind-Value="formModel.Country">
+                                    <option value="">-- Select a country --</option>
+                                    <option value="United States">United States</option>
+                                    <option value="Canada">Canada</option>
+                                    <option value="United Kingdom">United Kingdom</option>
+                                    <option value="Australia">Australia</option>
+                                    <option value="Germany">Germany</option>
+                                    <option value="France">France</option>
+                                    <option value="Other">Other</option>
+                                </InputSelect>
+                                <ValidationMessage For="@(() => formModel.Country)" class="text-danger small" />
+                            </div>
+
+                            <!-- Preferences Checkboxes -->
+                            <div class="mb-3">
+                                <label class="form-label d-block">Preferences</label>
+                                <div class="form-check">
+                                    <InputCheckbox id="newsletter" class="form-check-input" @bind-Value="formModel.ReceiveNewsletter" />
+                                    <label class="form-check-label" for="newsletter">
+                                        Subscribe to our newsletter
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <InputCheckbox id="notifications" class="form-check-input" @bind-Value="formModel.ReceiveNotifications" />
+                                    <label class="form-check-label" for="notifications">
+                                        Receive email notifications
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <InputCheckbox id="terms" class="form-check-input" 
+                                        @bind-Value="formModel.AgreeToTerms" />
+                                    <label class="form-check-label" for="terms">
+                                        I agree to the Terms and Conditions
+                                    </label>
+                                    <ValidationMessage For="@(() => formModel.AgreeToTerms)" class="text-danger small d-block" />
+                                </div>
+                            </div>
+
+                            <!-- Comments -->
+                            <div class="mb-3">
+                                <label for="comments" class="form-label">Additional Comments</label>
+                                <InputTextArea id="comments" class="form-control" 
+                                    @bind-Value="formModel.Comments" placeholder="Enter any additional comments..." rows="4" />
+                                <ValidationMessage For="@(() => formModel.Comments)" class="text-danger small" />
+                                <small class="form-text text-muted">Maximum 500 characters</small>
+                            </div>
+                        </fieldset>
+
+                        <!-- Form Actions -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="reset" class="btn btn-secondary">Clear Form</button>
+                            <button type="submit" class="btn btn-primary">Submit Registration</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+
+            <!-- Success Message -->
+            @if (showSuccessMessage)
+            {
+                <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                    <h4 class="alert-heading">Registration Successful!</h4>
+                    <p>Thank you for registering, <strong>@submittedModel?.FirstName @submittedModel?.LastName</strong>.</p>
+                    <hr>
+                    <p class="mb-0">Your information has been received and will be reviewed shortly.</p>
+                    <button type="button" class="btn-close" @onclick="@(() => showSuccessMessage = false)"></button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private FormModel formModel = new();
+    private FormModel submittedModel;
+    private bool showSuccessMessage = false;
+
+    private async Task HandleSubmit()
+    {
+        submittedModel = new FormModel
+        {
+            FirstName = formModel.FirstName,
+            LastName = formModel.LastName,
+            Email = formModel.Email,
+            PhoneNumber = formModel.PhoneNumber,
+            Address = formModel.Address,
+            City = formModel.City,
+            State = formModel.State,
+            ZipCode = formModel.ZipCode,
+            Username = formModel.Username,
+            Password = formModel.Password,
+            Occupation = formModel.Occupation,
+            YearsOfExperience = formModel.YearsOfExperience,
+            AnnualSalary = formModel.AnnualSalary,
+            DateOfBirth = formModel.DateOfBirth,
+            Country = formModel.Country,
+            ReceiveNewsletter = formModel.ReceiveNewsletter,
+            ReceiveNotifications = formModel.ReceiveNotifications,
+            Comments = formModel.Comments
+        };
+
+        showSuccessMessage = true;
+        
+        // Simulate processing
+        await Task.Delay(2000);
+        
+        // Reset form after successful submission
+        formModel = new();
+    }
+
+    private void HandleInvalidSubmit()
+    {
+        showSuccessMessage = false;
+    }
+
+    private string GetInputClass(string fieldName)
+    {
+        // You could add logic here to show validation state
+        // For now, returning empty string
+        return string.Empty;
+    }
+
+    public class FormModel
+    {
+        [Required(ErrorMessage = "First name is required")]
+        [StringLength(50, MinimumLength = 2, ErrorMessage = "First name must be between 2 and 50 characters")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Last name is required")]
+        [StringLength(50, MinimumLength = 2, ErrorMessage = "Last name must be between 2 and 50 characters")]
+        public string LastName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email address")]
+        public string Email { get; set; } = string.Empty;
+
+        [Phone(ErrorMessage = "Invalid phone number")]
+        public string PhoneNumber { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Street address is required")]
+        [StringLength(100, MinimumLength = 5, ErrorMessage = "Address must be between 5 and 100 characters")]
+        public string Address { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "City is required")]
+        [StringLength(50, MinimumLength = 2, ErrorMessage = "City must be between 2 and 50 characters")]
+        public string City { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "State is required")]
+        [StringLength(2, MinimumLength = 2, ErrorMessage = "State must be 2 characters")]
+        public string State { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "ZIP code is required")]
+        [RegularExpression(@"^\d{5}(-\d{4})?$", ErrorMessage = "Invalid ZIP code format")]
+        public string ZipCode { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Username is required")]
+        [StringLength(20, MinimumLength = 3, ErrorMessage = "Username must be between 3 and 20 characters")]
+        [RegularExpression(@"^[a-zA-Z0-9_]*$", ErrorMessage = "Username can only contain letters, numbers, and underscores")]
+        public string Username { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Password is required")]
+        [StringLength(128, MinimumLength = 8, ErrorMessage = "Password must be at least 8 characters")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$",
+            ErrorMessage = "Password must contain uppercase, lowercase, number, and special character")]
+        public string Password { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Please confirm your password")]
+        [Compare(nameof(Password), ErrorMessage = "Passwords do not match")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Occupation is required")]
+        public string Occupation { get; set; } = string.Empty;
+
+        [Range(0, 70, ErrorMessage = "Years of experience must be between 0 and 70")]
+        public int? YearsOfExperience { get; set; }
+
+        [Range(0, 10000000, ErrorMessage = "Annual salary must be a valid amount")]
+        public decimal? AnnualSalary { get; set; }
+
+        [Required(ErrorMessage = "Date of birth is required")]
+        public DateTime? DateOfBirth { get; set; }
+
+        [Required(ErrorMessage = "Country is required")]
+        public string Country { get; set; } = string.Empty;
+
+        public bool ReceiveNewsletter { get; set; }
+
+        public bool ReceiveNotifications { get; set; }
+
+        [Required(ErrorMessage = "You must agree to the terms and conditions")]
+        public bool AgreeToTerms { get; set; }
+
+        [StringLength(500, ErrorMessage = "Comments cannot exceed 500 characters")]
+        public string Comments { get; set; } = string.Empty;
+    }
+}

@@ -1,0 +1,574 @@
+﻿@page "/jsinterop-demo"
+@using System.Text.Json
+@rendermode InteractiveServer
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<PageTitle>JavaScript Interop Demo</PageTitle>
+
+<div class="jsinterop-container">
+    <header class="jsinterop-header">
+        <h1>⚙️ JavaScript Interop Demo</h1>
+        <p class="subtitle">Showcasing browser APIs via JavaScript interop</p>
+    </header>
+
+    <div class="demo-grid">
+        <!-- Canvas Drawing Demo -->
+        <section class="demo-section">
+            <h2>🎨 Canvas Drawing</h2>
+            <p class="demo-description">Draw on the canvas using your mouse</p>
+            <div class="canvas-container">
+                <canvas id="drawingCanvas" width="400" height="300" class="drawing-canvas"></canvas>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-secondary" @onclick="ClearCanvas">Clear Canvas</button>
+                <button class="btn btn-info" @onclick="DownloadDrawing">Download Drawing</button>
+            </div>
+        </section>
+
+        <!-- Device Info Demo -->
+        <section class="demo-section">
+            <h2>📱 Device Information</h2>
+            <p class="demo-description">Browser and device capabilities</p>
+            <div class="info-box">
+                @if (deviceInfo != null)
+                {
+                    <div class="info-item">
+                        <strong>Screen Width:</strong> <span>@deviceInfo.ScreenWidth px</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Screen Height:</strong> <span>@deviceInfo.ScreenHeight px</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Color Depth:</strong> <span>@deviceInfo.ColorDepth bits</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Device Pixel Ratio:</strong> <span>@deviceInfo.DevicePixelRatio</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Device Memory:</strong> <span>@(deviceInfo.DeviceMemory > 0 ? $"{deviceInfo.DeviceMemory} GB" : "Not available")</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Cores:</strong> <span>@(deviceInfo.Cores > 0 ? deviceInfo.Cores.ToString() : "Not available")</span>
+                    </div>
+                }
+                else
+                {
+                    <p>Loading device information...</p>
+                }
+            </div>
+            <button class="btn btn-secondary" @onclick="RefreshDeviceInfo">Refresh Info</button>
+        </section>
+
+        <!-- Clipboard Demo -->
+        <section class="demo-section">
+            <h2>📋 Clipboard Operations</h2>
+            <p class="demo-description">Copy text to clipboard using browser API</p>
+            <div class="clipboard-box">
+                <input type="text" @bind="clipboardText" placeholder="Enter text to copy" class="form-control" />
+                <button class="btn btn-primary mt-2" @onclick="CopyToClipboard">Copy to Clipboard</button>
+                <button class="btn btn-secondary mt-2" @onclick="PasteFromClipboard">Paste from Clipboard</button>
+                @if (!string.IsNullOrEmpty(pasteResult))
+                {
+                    <div class="alert alert-info mt-2">
+                        Pasted: <strong>@pasteResult</strong>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <!-- Local Storage Demo -->
+        <section class="demo-section">
+            <h2>💾 Local Storage</h2>
+            <p class="demo-description">Persist data in browser storage</p>
+            <div class="storage-box">
+                <input type="text" @bind="storageKey" placeholder="Key" class="form-control mb-2" />
+                <input type="text" @bind="storageValue" placeholder="Value" class="form-control mb-2" />
+                <div class="button-group">
+                    <button class="btn btn-primary" @onclick="SaveToStorage">Save</button>
+                    <button class="btn btn-secondary" @onclick="LoadFromStorage">Load</button>
+                    <button class="btn btn-danger" @onclick="ClearStorage">Clear All</button>
+                </div>
+                @if (!string.IsNullOrEmpty(storageMessage))
+                {
+                    <div class="alert alert-info mt-2">@storageMessage</div>
+                }
+            </div>
+        </section>
+
+        <!-- Geolocation Demo -->
+        <section class="demo-section">
+            <h2>🌍 Geolocation</h2>
+            <p class="demo-description">Get user location from browser</p>
+            <div class="geo-box">
+                @if (isGettingLocation)
+                {
+                    <p>Getting location...</p>
+                }
+                else if (geoLocation != null)
+                {
+                    <div class="info-item">
+                        <strong>Latitude:</strong> <span>@geoLocation.Latitude.ToString("F6")</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Longitude:</strong> <span>@geoLocation.Longitude.ToString("F6")</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Accuracy:</strong> <span>@geoLocation.Accuracy.ToString("F2") m</span>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">Location not yet retrieved</p>
+                }
+                <button class="btn btn-primary mt-2" @onclick="GetGeolocation">Get Location</button>
+            </div>
+        </section>
+    </div>
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div class="alert alert-success mt-4">
+            @message
+        </div>
+    }
+</div>
+
+@code {
+    private IJSObjectReference? module;
+    private DeviceInfo? deviceInfo;
+    private GeoLocation? geoLocation;
+    private string clipboardText = "";
+    private string pasteResult = "";
+    private string storageKey = "";
+    private string storageValue = "";
+    private string storageMessage = "";
+    private string message = "";
+    private bool isGettingLocation = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/jsInteropDemo.js");
+                await InitializeCanvas();
+                await RefreshDeviceInfo();
+            }
+            catch (Exception ex)
+            {
+                message = $"Error loading JS module: {ex.Message}";
+            }
+        }
+    }
+
+    private async Task InitializeCanvas()
+    {
+        if (module is null) return;
+        try
+        {
+            await module.InvokeVoidAsync("initializeCanvas");
+        }
+        catch (Exception ex)
+        {
+            message = $"Error initializing canvas: {ex.Message}";
+        }
+    }
+
+    private async Task ClearCanvas()
+    {
+        if (module is null) return;
+        try
+        {
+            await module.InvokeVoidAsync("clearCanvas");
+            message = "Canvas cleared!";
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            message = $"Error clearing canvas: {ex.Message}";
+        }
+    }
+
+    private async Task DownloadDrawing()
+    {
+        if (module is null) return;
+        try
+        {
+            await module.InvokeVoidAsync("downloadDrawing");
+            message = "Drawing downloaded!";
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            message = $"Error downloading drawing: {ex.Message}";
+        }
+    }
+
+    private async Task RefreshDeviceInfo()
+    {
+        if (module is null) return;
+        try
+        {
+            deviceInfo = await module.InvokeAsync<DeviceInfo>("getDeviceInfo");
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            message = $"Error getting device info: {ex.Message}";
+        }
+    }
+
+    private async Task CopyToClipboard()
+    {
+        if (module is null || string.IsNullOrEmpty(clipboardText)) return;
+        try
+        {
+            await module.InvokeVoidAsync("copyToClipboard", clipboardText);
+            message = "Text copied to clipboard!";
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            message = $"Error copying to clipboard: {ex.Message}";
+        }
+    }
+
+    private async Task PasteFromClipboard()
+    {
+        if (module is null) return;
+        try
+        {
+            pasteResult = await module.InvokeAsync<string>("pasteFromClipboard");
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            message = $"Error pasting from clipboard: {ex.Message}";
+        }
+    }
+
+    private async Task SaveToStorage()
+    {
+        if (module is null || string.IsNullOrEmpty(storageKey)) return;
+        try
+        {
+            await module.InvokeVoidAsync("saveToStorage", storageKey, storageValue);
+            storageMessage = $"Saved '{storageKey}' to local storage!";
+            storageValue = "";
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            storageMessage = $"Error saving to storage: {ex.Message}";
+        }
+    }
+
+    private async Task LoadFromStorage()
+    {
+        if (module is null || string.IsNullOrEmpty(storageKey)) return;
+        try
+        {
+            var value = await module.InvokeAsync<string>("loadFromStorage", storageKey);
+            storageValue = value ?? "";
+            storageMessage = string.IsNullOrEmpty(value) ? "Key not found in storage" : $"Loaded from storage!";
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            storageMessage = $"Error loading from storage: {ex.Message}";
+        }
+    }
+
+    private async Task ClearStorage()
+    {
+        if (module is null) return;
+        try
+        {
+            await module.InvokeVoidAsync("clearStorage");
+            storageMessage = "Local storage cleared!";
+            storageKey = "";
+            storageValue = "";
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            storageMessage = $"Error clearing storage: {ex.Message}";
+        }
+    }
+
+    private async Task GetGeolocation()
+    {
+        if (module is null) return;
+        try
+        {
+            isGettingLocation = true;
+            StateHasChanged();
+            geoLocation = await module.InvokeAsync<GeoLocation>("getGeolocation");
+            message = "Location retrieved successfully!";
+        }
+        catch (Exception ex)
+        {
+            message = $"Error getting geolocation: {ex.Message}";
+        }
+        finally
+        {
+            isGettingLocation = false;
+            StateHasChanged();
+        }
+    }
+
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        if (module is not null)
+        {
+            await module.DisposeAsync();
+        }
+    }
+
+    public class DeviceInfo
+    {
+        public int ScreenWidth { get; set; }
+        public int ScreenHeight { get; set; }
+        public int ColorDepth { get; set; }
+        public double DevicePixelRatio { get; set; }
+        public int DeviceMemory { get; set; }
+        public int Cores { get; set; }
+    }
+
+    public class GeoLocation
+    {
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
+        public double Accuracy { get; set; }
+    }
+}
+
+<style>
+    .jsinterop-container {
+        padding: 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .jsinterop-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .jsinterop-header h1 {
+        margin: 0;
+        font-size: 2.5rem;
+        color: #212529;
+    }
+
+    .subtitle {
+        margin: 10px 0 0 0;
+        font-size: 1.1rem;
+        color: #6c757d;
+    }
+
+    .demo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .demo-section {
+        background: #ffffff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        transition: box-shadow 0.3s ease;
+    }
+
+    .demo-section:hover {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .demo-section h2 {
+        margin: 0 0 10px 0;
+        font-size: 1.5rem;
+        color: #212529;
+    }
+
+    .demo-description {
+        margin: 0 0 15px 0;
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+    .canvas-container {
+        margin-bottom: 15px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .drawing-canvas {
+        border: 2px solid #dee2e6;
+        background: #ffffff;
+        cursor: crosshair;
+        border-radius: 4px;
+        max-width: 100%;
+        height: auto;
+    }
+
+    .info-box,
+    .clipboard-box,
+    .storage-box,
+    .geo-box {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-item strong {
+        color: #495057;
+    }
+
+    .info-item span {
+        color: #0d6efd;
+        font-weight: 500;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .btn-primary {
+        background: #0d6efd;
+        color: #ffffff;
+        border-color: #0d6efd;
+    }
+
+    .btn-primary:hover {
+        background: #0b5ed7;
+        border-color: #0b5ed7;
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: #ffffff;
+        border-color: #6c757d;
+    }
+
+    .btn-secondary:hover {
+        background: #5c636a;
+        border-color: #5c636a;
+    }
+
+    .btn-info {
+        background: #0dcaf0;
+        color: #000000;
+        border-color: #0dcaf0;
+    }
+
+    .btn-info:hover {
+        background: #31d5e7;
+        border-color: #31d5e7;
+    }
+
+    .btn-danger {
+        background: #dc3545;
+        color: #ffffff;
+        border-color: #dc3545;
+    }
+
+    .btn-danger:hover {
+        background: #c82333;
+        border-color: #c82333;
+    }
+
+    .mt-2 {
+        margin-top: 12px;
+    }
+
+    .mb-2 {
+        margin-bottom: 12px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+    }
+
+    .alert {
+        padding: 12px 16px;
+        border-radius: 4px;
+        margin-top: 12px;
+    }
+
+    .alert-info {
+        background: #d1ecf1;
+        border: 1px solid #bee5eb;
+        color: #0c5460;
+    }
+
+    .alert-success {
+        background: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+    }
+
+    .text-muted {
+        color: #6c757d;
+    }
+
+    @@media (max-width: 768px) {
+        .demo-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .jsinterop-header h1 {
+            font-size: 1.75rem;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>

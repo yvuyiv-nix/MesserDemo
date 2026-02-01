@@ -1,0 +1,426 @@
+﻿@page "/authorization-demo"
+@using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
+@rendermode InteractiveServer
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAuthorizationService AuthorizationService
+
+<PageTitle>Authorization Demo</PageTitle>
+
+<div class="authorization-container">
+    <header class="auth-header">
+        <h1>Authorization Demo</h1>
+        <p class="subtitle">Examples of Policy-Based and Role-Based Authorization</p>
+    </header>
+
+    <CascadingAuthenticationState>
+        <AuthorizeView Context="authContext">
+            <Authorized>
+                <div class="auth-content">
+                    <!-- Current User Info -->
+                    <section class="user-info-section">
+                        <h2>Current User Information</h2>
+                        <div class="user-card">
+                            <p><strong>Identity:</strong> @authContext.User.Identity?.Name</p>
+                            <p><strong>Email:</strong> @authContext.User.FindFirst(ClaimTypes.Email)?.Value</p>
+                            <div>
+                                <strong>Roles:</strong>
+                                <div class="role-list">
+                                    @{
+                                        var roles = authContext.User.FindAll(ClaimTypes.Role);
+                                        if (roles.Any())
+                                        {
+                                            @foreach (var role in roles)
+                                            {
+                                                <span class="badge">@role.Value</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span>No roles assigned</span>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                            <div>
+                                <strong>Claims:</strong>
+                                <ul class="claims-list">
+                                    @foreach (var claim in authContext.User.Claims)
+                                    {
+                                        <li><code>@claim.Type</code>: <strong>@claim.Value</strong></li>
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Role-Based Authorization Examples -->
+                    <section class="authorization-section">
+                        <h2>Role-Based Authorization Examples</h2>
+
+                        <!-- Admin Only -->
+                        <div class="auth-example">
+                            <h3>Admin Only Access</h3>
+                            <p class="description">This content is visible only to users with the Admin role.</p>
+                            <AuthorizeView Roles="Admin" Context="roleContext">
+                                <Authorized>
+                                    <div class="alert alert-success">
+                                        ✓ You have Admin access!
+                                    </div>
+                                </Authorized>
+                                <NotAuthorized>
+                                    <div class="alert alert-warning">
+                                        ✗ Admin access required
+                                    </div>
+                                </NotAuthorized>
+                            </AuthorizeView>
+                        </div>
+
+                        <!-- Editor or Admin -->
+                        <div class="auth-example">
+                            <h3>Editor or Admin Access</h3>
+                            <p class="description">This content is visible to users with Editor or Admin roles.</p>
+                            <AuthorizeView Roles="Editor,Admin" Context="roleContext2">
+                                <Authorized>
+                                    <div class="alert alert-success">
+                                        ✓ You have Editor or Admin access!
+                                    </div>
+                                </Authorized>
+                                <NotAuthorized>
+                                    <div class="alert alert-warning">
+                                        ✗ Editor or Admin access required
+                                    </div>
+                                </NotAuthorized>
+                            </AuthorizeView>
+                        </div>
+
+                        <!-- Viewer Role -->
+                        <div class="auth-example">
+                            <h3>Viewer Role Access</h3>
+                            <p class="description">This content is visible to users with the Viewer role.</p>
+                            <AuthorizeView Roles="Viewer" Context="roleContext3">
+                                <Authorized>
+                                    <div class="alert alert-success">
+                                        ✓ You have Viewer access!
+                                    </div>
+                                </Authorized>
+                                <NotAuthorized>
+                                    <div class="alert alert-warning">
+                                        ✗ Viewer access required
+                                    </div>
+                                </NotAuthorized>
+                            </AuthorizeView>
+                        </div>
+                    </section>
+
+                    <!-- Policy-Based Authorization Examples -->
+                    <section class="authorization-section">
+                        <h2>Policy-Based Authorization Examples</h2>
+
+                        <!-- Admin Policy -->
+                        <div class="auth-example">
+                            <h3>AdminOnly Policy</h3>
+                            <p class="description">Policy that requires users to have the Admin role.</p>
+                            <AuthorizeView Policy="AdminOnly" Context="policyContext">
+                                <Authorized>
+                                    <div class="alert alert-success">
+                                        ✓ You satisfy the AdminOnly policy!
+                                    </div>
+                                </Authorized>
+                                <NotAuthorized>
+                                    <div class="alert alert-warning">
+                                        ✗ AdminOnly policy requirements not met
+                                    </div>
+                                </NotAuthorized>
+                            </AuthorizeView>
+                        </div>
+
+                        <!-- EditorOrAdmin Policy -->
+                        <div class="auth-example">
+                            <h3>EditorOrAdmin Policy</h3>
+                            <p class="description">Policy that requires users to have either Editor or Admin roles.</p>
+                            <AuthorizeView Policy="EditorOrAdmin" Context="policyContext2">
+                                <Authorized>
+                                    <div class="alert alert-success">
+                                        ✓ You satisfy the EditorOrAdmin policy!
+                                    </div>
+                                </Authorized>
+                                <NotAuthorized>
+                                    <div class="alert alert-warning">
+                                        ✗ EditorOrAdmin policy requirements not met
+                                    </div>
+                                </NotAuthorized>
+                            </AuthorizeView>
+                        </div>
+
+                        <!-- Premium Users Policy (Claim-Based) -->
+                        <div class="auth-example">
+                            <h3>PremiumUsers Policy (Claim-Based)</h3>
+                            <p class="description">Policy that requires users to have a premium subscription claim.</p>
+                            <AuthorizeView Policy="PremiumUsers" Context="policyContext3">
+                                <Authorized>
+                                    <div class="alert alert-success">
+                                        ✓ You have a premium subscription!
+                                    </div>
+                                </Authorized>
+                                <NotAuthorized>
+                                    <div class="alert alert-warning">
+                                        ✗ Premium subscription required
+                                    </div>
+                                </NotAuthorized>
+                            </AuthorizeView>
+                        </div>
+
+                        <!-- Minimum Age Policy (Claim-Based) -->
+                        <div class="auth-example">
+                            <h3>MinimumAge18 Policy (Claim-Based)</h3>
+                            <p class="description">Policy that requires users to have an age claim of 18 or higher.</p>
+                            <AuthorizeView Policy="MinimumAge18" Context="policyContext4">
+                                <Authorized>
+                                    <div class="alert alert-success">
+                                        ✓ You meet the minimum age requirement!
+                                    </div>
+                                </Authorized>
+                                <NotAuthorized>
+                                    <div class="alert alert-warning">
+                                        ✗ Minimum age 18 required
+                                    </div>
+                                </NotAuthorized>
+                            </AuthorizeView>
+                        </div>
+                    </section>
+
+                    <!-- Programmatic Authorization Check -->
+                    <section class="authorization-section">
+                        <h2>Programmatic Authorization Checks</h2>
+                        <div class="auth-example">
+                            <h3>Authorization Results</h3>
+                            <p class="description">Programmatic authorization checks performed in code:</p>
+                            <div class="programmatic-results">
+                                <p><strong>IsInRole("Admin"):</strong> @authContext.User.IsInRole("Admin")</p>
+                                <p><strong>IsInRole("Editor"):</strong> @authContext.User.IsInRole("Editor")</p>
+                                <p><strong>IsInRole("User"):</strong> @authContext.User.IsInRole("User")</p>
+                                <p><strong>HasClaim("subscription", "premium"):</strong> @authContext.User.HasClaim("subscription", "premium")</p>
+                                <p><strong>HasClaim("department", "Engineering"):</strong> @authContext.User.HasClaim("department", "Engineering")</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Complex Authorization Scenario -->
+                    <section class="authorization-section">
+                        <h2>Complex Authorization Scenarios</h2>
+                        <div class="auth-example">
+                            <h3>Scenario: Edit Content (Admin + Premium)</h3>
+                            <p class="description">Content edit feature that requires both admin role and premium subscription.</p>
+                            <AuthorizeView Context="complexContext">
+                                <Authorized>
+                                    @{
+                                        bool isAdmin = complexContext.User.IsInRole("Admin");
+                                        bool isPremium = complexContext.User.HasClaim("subscription", "premium");
+                                        bool canEditContent = isAdmin && isPremium;
+                                    }
+                                    @if (canEditContent)
+                                    {
+                                        <div class="alert alert-success">
+                                            ✓ You can edit content (Admin + Premium)
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-warning">
+                                            ✗ You need Admin role AND Premium subscription to edit content
+                                        </div>
+                                    }
+                                </Authorized>
+                            </AuthorizeView>
+                        </div>
+
+                        <div class="auth-example">
+                            <h3>Scenario: View Analytics (Editor or Higher + Age Requirement)</h3>
+                            <p class="description">Analytics view for editors and above who meet age requirement.</p>
+                            <AuthorizeView Context="complexContext2">
+                                <Authorized>
+                                    @{
+                                        bool isEditor = complexContext2.User.IsInRole("Editor") || complexContext2.User.IsInRole("Admin");
+                                        bool meetsAge = int.TryParse(complexContext2.User.FindFirst("age")?.Value, out int age) && age >= 18;
+                                        bool canViewAnalytics = isEditor && meetsAge;
+                                    }
+                                    @if (canViewAnalytics)
+                                    {
+                                        <div class="alert alert-success">
+                                            ✓ You can view analytics
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-warning">
+                                            ✗ Analytics requires Editor role (or higher) AND age 18+
+                                        </div>
+                                    }
+                                </Authorized>
+                            </AuthorizeView>
+                        </div>
+                    </section>
+                </div>
+            </Authorized>
+            <NotAuthorized>
+                <div class="alert alert-danger">
+                    You are not authorized to view this page.
+                </div>
+            </NotAuthorized>
+        </AuthorizeView>
+    </CascadingAuthenticationState>
+</div>
+
+<style>
+    .authorization-container {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 40px;
+        border-bottom: 3px solid #007bff;
+        padding-bottom: 20px;
+    }
+
+    .auth-header h1 {
+        margin: 0;
+        color: #007bff;
+    }
+
+    .subtitle {
+        color: #6c757d;
+        font-style: italic;
+        margin: 10px 0 0 0;
+    }
+
+    .auth-content {
+        display: grid;
+        gap: 30px;
+    }
+
+    .authorization-section {
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 20px;
+        background-color: #f8f9fa;
+    }
+
+    .authorization-section h2 {
+        color: #007bff;
+        margin-top: 0;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #dee2e6;
+        padding-bottom: 10px;
+    }
+
+    .auth-example {
+        background-color: white;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+
+    .auth-example h3 {
+        margin: 0 0 10px 0;
+        color: #333;
+        font-size: 1.1rem;
+    }
+
+    .description {
+        color: #6c757d;
+        margin: 5px 0 15px 0;
+        font-size: 0.95rem;
+    }
+
+    .alert {
+        padding: 10px 15px;
+        border-radius: 4px;
+        margin: 0;
+    }
+
+    .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .alert-warning {
+        background-color: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeeba;
+    }
+
+    .alert-danger {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+        padding: 15px;
+        border-radius: 4px;
+        text-align: center;
+    }
+
+    .user-card {
+        background-color: white;
+        border: 2px solid #007bff;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 15px;
+    }
+
+    .user-card p {
+        margin: 10px 0;
+    }
+
+    .role-list {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+
+    .badge {
+        display: inline-block;
+        background-color: #007bff;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .claims-list {
+        list-style: none;
+        padding: 10px;
+        background-color: #f0f0f0;
+        border-radius: 4px;
+        margin: 8px 0 0 0;
+    }
+
+    .claims-list li {
+        padding: 5px 0;
+        font-family: monospace;
+        font-size: 0.9rem;
+    }
+
+    .claims-list code {
+        color: #d63384;
+    }
+
+    .programmatic-results {
+        background-color: white;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        padding: 15px;
+    }
+
+    .programmatic-results p {
+        margin: 10px 0;
+        font-family: monospace;
+        font-size: 0.95rem;
+    }
+</style>

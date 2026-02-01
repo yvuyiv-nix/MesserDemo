@@ -1,0 +1,104 @@
+﻿@using Fluxor
+@using MesserDemo.Store.MarketData
+@inject IState<MarketDataState> MarketDataState
+@implements IDisposable
+
+<div class="indices-card card">
+    <div class="card-header">
+        <h5 class="mb-0">Market Indices</h5>
+    </div>
+    <div class="card-body">
+        @if (MarketDataState.Value.MarketSummary?.Indices == null || MarketDataState.Value.MarketSummary.Indices.Count == 0)
+        {
+            <p class="text-muted">No indices data available</p>
+        }
+        else
+        {
+            <div class="indices-list">
+                @foreach (var index in MarketDataState.Value.MarketSummary.Indices)
+                {
+                    <div class="index-item">
+                        <div class="index-name">@index.Name</div>
+                        <div class="index-value">@index.Value.ToString("N2")</div>
+                        <div class="index-change @(index.ChangePercent >= 0 ? "positive" : "negative")">
+                            @if (index.ChangePercent >= 0)
+                            {
+                                <span>▲ +@index.ChangePercent.ToString("N2")%</span>
+                            }
+                            else
+                            {
+                                <span>▼ @index.ChangePercent.ToString("N2")%</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code{
+    protected override void OnInitialized()
+    {
+        this.MarketDataState.StateChanged += MarketDataState_StateChanged;
+    }
+
+    private void MarketDataState_StateChanged(object? sender, EventArgs e)
+    {
+        this.StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        this.MarketDataState.StateChanged -= MarketDataState_StateChanged;
+    }
+}
+
+<style>
+    .indices-card {
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+
+    .indices-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .index-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        border-radius: 4px;
+        background-color: #f8f9fa;
+    }
+
+    .index-name {
+        font-weight: 600;
+        color: #212529;
+        flex: 1;
+    }
+
+    .index-value {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #495057;
+        margin: 0 15px;
+    }
+
+    .index-change {
+        font-weight: 600;
+        min-width: 100px;
+        text-align: right;
+    }
+
+    .index-change.positive {
+        color: #28a745;
+    }
+
+    .index-change.negative {
+        color: #dc3545;
+    }
+</style>

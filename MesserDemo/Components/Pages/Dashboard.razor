@@ -1,0 +1,88 @@
+﻿@page "/dashboard"
+@using MesserDemo.Services
+@rendermode InteractiveServer
+@inject DashboardStateService DashboardState
+
+<PageTitle>Dynamic Dashboard</PageTitle>
+
+<div class="dashboard-container">
+    <header class="dashboard-header">
+        <h1>Dynamic Dashboard</h1>
+        <div class="dashboard-controls">
+            <button class="btn btn-success btn-sm" @onclick="AddCounterWidget">
+                Add Counter
+            </button>
+            <button class="btn btn-info btn-sm" @onclick="AddWeatherWidget">
+                Add Weather
+            </button>
+            <button class="btn btn-danger btn-sm" @onclick="ClearAllWidgets">
+                Clear All
+            </button>
+        </div>
+    </header>
+
+    <main class="dashboard-grid">
+        @if (DashboardState.Widgets.Count == 0)
+        {
+            <div class="empty-state">
+                <p>No widgets configured. Use the buttons above to add widgets.</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var widgetConfig in DashboardState.Widgets)
+            {
+                var componentType = WidgetFactory.GetWidgetType(widgetConfig.WidgetType);
+                if (componentType != null)
+                {
+                    <DynamicComponent Type="componentType" Parameters="widgetConfig.Parameters" />
+                }
+                else
+                {
+                    <div class="widget widget-error">
+                        <p>Unknown widget: @widgetConfig.WidgetType</p>
+                    </div>
+                }
+            }
+        }
+    </main>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        DashboardState.Subscribe(StateHasChanged);
+    }
+
+    private void AddCounterWidget()
+    {
+        DashboardState.AddWidget(new WidgetConfig
+        {
+            WidgetType = "CounterWidget",
+            Title = "New Counter",
+            Parameters = new Dictionary<string, object>
+            {
+                { "InitialValue", 0 },
+                { "IncrementBy", 1 }
+            }
+        });
+    }
+
+    private void AddWeatherWidget()
+    {
+        DashboardState.AddWidget(new WidgetConfig
+        {
+            WidgetType = "WeatherWidget",
+            Title = "New Location",
+            Parameters = new Dictionary<string, object>
+            {
+                { "Location", "New York" }
+            }
+        });
+    }
+
+    private void ClearAllWidgets()
+    {
+        DashboardState.ClearWidgets();
+    }
+}

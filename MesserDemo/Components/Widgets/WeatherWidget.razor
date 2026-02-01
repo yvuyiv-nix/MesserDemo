@@ -1,0 +1,75 @@
+﻿@using MesserDemo.Services
+@implements IWidget
+
+<div class="widget weather-widget">
+    <div class="widget-header">
+        <h3>@Title</h3>
+        <small>@Location</small>
+    </div>
+    <div class="widget-body">
+        @if (forecasts == null)
+        {
+            <p><em>Loading weather data...</em></p>
+        }
+        else
+        {
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Temp (°C)</th>
+                        <th>Summary</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var forecast in forecasts.Take(3))
+                    {
+                        <tr>
+                            <td>@forecast.Date.ToShortDateString()</td>
+                            <td>@forecast.TemperatureC</td>
+                            <td>@forecast.Summary</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string Location { get; set; } = "Unknown";
+
+    private WeatherForecast[]? forecasts;
+
+    public string WidgetType => "WeatherWidget";
+    public string Title => "Weather Widget";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.Delay(500);
+        LoadWeatherData();
+    }
+
+    private void LoadWeatherData()
+    {
+        var startDate = DateOnly.FromDateTime(DateTime.Now);
+        var summaries = new[] { "Sunny", "Cloudy", "Rainy", "Windy", "Snowy" };
+
+        forecasts = Enumerable.Range(1, 5)
+            .Select(index => new WeatherForecast
+            {
+                Date = startDate.AddDays(index),
+                TemperatureC = Random.Shared.Next(-5, 25),
+                Summary = summaries[Random.Shared.Next(summaries.Length)]
+            })
+            .ToArray();
+    }
+
+    private class WeatherForecast
+    {
+        public DateOnly Date { get; set; }
+        public int TemperatureC { get; set; }
+        public string? Summary { get; set; }
+    }
+}

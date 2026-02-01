@@ -1,0 +1,135 @@
+@using Fluxor
+@using MesserDemo.Store.MarketData
+@inject IState<MarketDataState> MarketDataState
+@implements IDisposable
+
+<div class="top-movers-card card">
+    <div class="card-header">
+        <h5 class="mb-0">Top Movers</h5>
+    </div>
+    <div class="card-body">
+        @if (MarketDataState.Value.MarketSummary?.Stocks == null || MarketDataState.Value.MarketSummary.Stocks.Count == 0)
+        {
+            <p class="text-muted">No stock data available</p>
+        }
+        else
+        {
+            var topMovers = MarketDataState.Value.MarketSummary.Stocks
+                .OrderByDescending(s => Math.Abs(s.ChangePercent))
+                .Take(5);
+
+            <div class="movers-list">
+                @foreach (var stock in topMovers)
+                {
+                    <div class="mover-item @(stock.ChangePercent >= 0 ? "up" : "down")">
+                        <div class="mover-symbol">
+                            <strong>@stock.Symbol</strong>
+                            <small>@stock.Name</small>
+                        </div>
+                        <div class="mover-price">
+                            $@stock.Price.ToString("N2")
+                        </div>
+                        <div class="mover-change @(stock.ChangePercent >= 0 ? "up-text" : "down-text")">
+                            @if (stock.ChangePercent >= 0)
+                            {
+                                <span>+@stock.ChangePercent.ToString("N2")%</span>
+                            }
+                            else
+                            {
+                                <span>@stock.ChangePercent.ToString("N2")%</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        this.MarketDataState.StateChanged += this.MarketDataState_StateChanged;
+    }
+
+    private void MarketDataState_StateChanged(object? sender, EventArgs e)
+    {
+        this.StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        this.MarketDataState.StateChanged -= MarketDataState_StateChanged;
+    }
+}
+
+<style>
+    .top-movers-card {
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+
+    .movers-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .mover-item {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 15px;
+        align-items: center;
+        padding: 12px;
+        border-left: 4px solid #dee2e6;
+        border-radius: 4px;
+        background-color: #f8f9fa;
+    }
+
+    .mover-item.up {
+        border-left-color: #28a745;
+        background-color: #f1f8f4;
+    }
+
+    .mover-item.down {
+        border-left-color: #dc3545;
+        background-color: #fdf5f5;
+    }
+
+    .mover-symbol {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .mover-symbol strong {
+        font-size: 1.1rem;
+        color: #212529;
+    }
+
+    .mover-symbol small {
+        color: #6c757d;
+        font-size: 0.85rem;
+    }
+
+    .mover-price {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: #495057;
+    }
+
+    .mover-change {
+        font-weight: 700;
+        font-size: 1rem;
+        min-width: 80px;
+        text-align: right;
+    }
+
+    .mover-change.up-text {
+        color: #28a745;
+    }
+
+    .mover-change.down-text {
+        color: #dc3545;
+    }
+</style>
