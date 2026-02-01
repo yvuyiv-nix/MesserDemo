@@ -1,0 +1,316 @@
+@page "/antdesign-demo"
+@rendermode InteractiveServer
+@inject MessageService Message
+@inject NotificationService Notification
+
+<PageTitle>Ant Design Blazor Demo</PageTitle>
+
+<div style="padding: 24px; background-color: #f5f5f5; min-height: 100vh;">
+    <Affix>
+        <Button Type="@ButtonType.Primary" Icon="arrow-up" Shape="@ButtonShape.Circle" />
+    </Affix>
+
+    <div style="max-width: 1200px; margin: 0 auto;">
+        <PageHeader Title="Ant Design Blazor Components" SubTitle="Enterprise-Class UI Components" Style="background: white; margin-bottom: 24px; border-radius: 4px;" />
+
+        <Tabs Size="@TabSize.Large" Style="background: white; border-radius: 4px;">
+            <TabPane Tab="Buttons & Icons" Key="1">
+                <div style="padding: 24px;">
+                    <h3>Button Types</h3>
+                    <Space>
+                        <Button Type="@ButtonType.Primary">Primary</Button>
+                        <Button Type="@ButtonType.Default">Default</Button>
+                        <Button Type="@ButtonType.Dashed">Dashed</Button>
+                        <Button Type="@ButtonType.Text">Text</Button>
+                        <Button Type="@ButtonType.Link">Link</Button>
+                    </Space>
+                    <Divider />
+                    <h3>Buttons with Sizes</h3>
+                    <Space>
+                        <Button Size="@ButtonSize.Large" Type="@ButtonType.Primary">Large</Button>
+                        <Button Type="@ButtonType.Primary">Middle</Button>
+                        <Button Size="@ButtonSize.Small" Type="@ButtonType.Primary">Small</Button>
+                        <Button Type="@ButtonType.Primary" Icon="download">Download</Button>
+                        <Button Type="@ButtonType.Primary" Shape="@ButtonShape.Circle" Icon="plus" />
+                    </Space>
+                    <Divider />
+                    <h3>Icons</h3>
+                    <Space>
+                        <Icon Type="smile" Theme="IconThemeType.Fill" />
+                        <Icon Type="heart" Theme="IconThemeType.Fill" Style="color: red;" />
+                        <Icon Type="star" Theme="IconThemeType.Fill" Style="color: gold;" />
+                        <Icon Type="check-circle" Theme="IconThemeType.Fill" Style="color: green;" />
+                        <Icon Type="warning" Theme="IconThemeType.Fill" Style="color: orange;" />
+                    </Space>
+                </div>
+            </TabPane>
+
+            <TabPane Tab="Form Elements" Key="2">
+                <div style="padding: 24px;">
+                    <Form TModel="FormModel" Layout="FormLayout.Vertical">
+                        <FormItem Label="Username">
+                            <Input Placeholder="Enter username" @bind-Value="@FormData.Username" />
+                        </FormItem>
+                        <FormItem Label="Email">
+                            <Input Type="InputType.Email" Placeholder="Enter email" @bind-Value="@FormData.Email" />
+                        </FormItem>
+                        <FormItem Label="Password">
+                            <InputPassword Placeholder="Enter password" @bind-Value="@FormData.Password" />
+                        </FormItem>
+                        <FormItem Label="Age">
+                            <AntDesign.InputNumber @bind-Value="@FormData.Age" Min="0" Max="120" />
+                        </FormItem>
+                        <FormItem Label="Country">
+                            <Select TItemValue="string" TItem="string" Placeholder="Select country" Value="@FormData.Country" ValueChanged="@((string v) => FormData.Country = v)">
+                                <SelectOption TItemValue="string" TItem="string" Value="@("usa")" Label="United States" />
+                                <SelectOption TItemValue="string" TItem="string" Value="@("canada")" Label="Canada" />
+                                <SelectOption TItemValue="string" TItem="string" Value="@("uk")" Label="United Kingdom" />
+                            </Select>
+                        </FormItem>
+                        <FormItem Label="Subscribe">
+                            <Switch @bind-Checked="@FormData.Subscribe" />
+                        </FormItem>
+                        <FormItem>
+                            <Button Type="@ButtonType.Primary">Submit</Button>
+                        </FormItem>
+                    </Form>
+                </div>
+            </TabPane>
+
+            <TabPane Tab="Layout" Key="3">
+                <div style="padding: 24px;">
+                    <Row Gutter="(16, 16)">
+                        <Col Xs="24" Sm="12" Md="8">
+                            <Card Title="Card 1" Bordered="false">
+                                <p>Responsive card content</p>
+                            </Card>
+                        </Col>
+                        <Col Xs="24" Sm="12" Md="8">
+                            <Card Title="Card 2" Bordered="false">
+                                <p>Responsive card content</p>
+                            </Card>
+                        </Col>
+                        <Col Xs="24" Sm="12" Md="8">
+                            <Card Title="Card 3" Bordered="false">
+                                <p>Responsive card content</p>
+                            </Card>
+                        </Col>
+                    </Row>
+                </div>
+            </TabPane>
+
+            <TabPane Tab="Table" Key="4">
+                <div style="padding: 24px;">
+                    <Table TItem="UserRecord" DataSource="@Users" Loading="false">
+                        <PropertyColumn Property="@(c => c.Name)" Title="Name" />
+                        <PropertyColumn Property="@(c => c.Email)" Title="Email" />
+                        <PropertyColumn Property="@(c => c.Age)" Title="Age" />
+                        <PropertyColumn Property="@(c => c.Status)" Title="Status">
+                            @if (context.Status == "Active")
+                            {
+                                <Tag Color="TagColor.Green">Active</Tag>
+                            }
+                            else
+                            {
+                                <Tag Color="TagColor.Red">Inactive</Tag>
+                            }
+                        </PropertyColumn>
+                    </Table>
+                </div>
+            </TabPane>
+
+            <TabPane Tab="Cards & Alerts" Key="5">
+                <div style="padding: 24px;">
+                    <h3>Card Examples</h3>
+                    <Row Gutter="(16, 16)">
+                        <Col Span="8">
+                            <Card Title="Default Card">
+                                <p>Card with default styling</p>
+                            </Card>
+                        </Col>
+                        <Col Span="8">
+                            <Card Title="Hoverable Card" Hoverable>
+                                <Icon Type="smile" Theme="IconThemeType.Fill" Style="font-size: 32px; color: gold;" />
+                            </Card>
+                        </Col>
+                        <Col Span="8">
+                            <Card Title="Loading Card" Loading="true">
+                                <p>Loading...</p>
+                            </Card>
+                        </Col>
+                    </Row>
+                    <Divider />
+                    <h3>Alert Messages</h3>
+                    <Space Direction="@SpaceDirection.Vertical" Style="width: 100%;">
+                        <Alert Message="Success Message" Type="AlertType.Success" Description="Operation completed successfully." />
+                        <Alert Message="Info Message" Type="AlertType.Info" Description="This is an informational message." />
+                        <Alert Message="Warning Message" Type="AlertType.Warning" Description="Please be careful with this action." />
+                        <Alert Message="Error Message" Type="AlertType.Error" Description="An error has occurred." />
+                    </Space>
+                </div>
+            </TabPane>
+
+            <TabPane Tab="Modals & Drawers" Key="6">
+                <div style="padding: 24px;">
+                    <Space>
+                        <Button Type="@ButtonType.Primary" @onclick="ShowModal">Open Modal</Button>
+                    </Space>
+                    <Modal Title="Example Modal" Visible="@IsModalVisible" OnOk="HandleModalOk" OnCancel="HandleModalCancel">
+                        <p>This is a modal dialog with buttons for OK and Cancel.</p>
+                        <p>Modals are used to focus user attention on important content or actions.</p>
+                    </Modal>
+                </div>
+            </TabPane>
+
+            <TabPane Tab="Statistics" Key="7">
+                <div style="padding: 24px;">
+                    <Row Gutter="(16, 16)">
+                        <Col Span="6">
+                            <Statistic Title="Total Users" Value="1128" />
+                        </Col>
+                        <Col Span="6">
+                            <Statistic Title="Online" Value="243" Suffix="users" />
+                        </Col>
+                        <Col Span="6">
+                            <Statistic Title="Success Rate" Value="95.5" Suffix="%" />
+                        </Col>
+                        <Col Span="6">
+                            <Statistic Title="Revenue" Value="125000" Prefix="$" />
+                        </Col>
+                    </Row>
+                    <Divider />
+                    <h3>Progress</h3>
+                    <p>Progress: @ProgressValue%</p>
+                    <Progress Percent="@ProgressValue" Status="ProgressStatus.Active" />
+                    <Space Style="margin-top: 16px;">
+                        <Button @onclick="() => { if (ProgressValue < 100) ProgressValue += 10; }">Increase</Button>
+                        <Button @onclick="() => { if (ProgressValue > 0) ProgressValue -= 10; }">Decrease</Button>
+                        <Button @onclick="() => ProgressValue = 50">Reset</Button>
+                    </Space>
+                </div>
+            </TabPane>
+
+            <TabPane Tab="Messages" Key="8">
+                <div style="padding: 24px;">
+                    <h3>Message Types</h3>
+                    <Space Direction="@SpaceDirection.Vertical" Style="width: 100%;">
+                        <Button @onclick='() => Message.Success("Success Message")'>Success</Button>
+                        <Button @onclick='() => Message.Info("Info Message")'>Info</Button>
+                        <Button @onclick='() => Message.Warning("Warning Message")'>Warning</Button>
+                        <Button @onclick='() => Message.Error("Error Message")'>Error</Button>
+                    </Space>
+                    <Divider />
+                    <h3>Notifications</h3>
+                    <Space Direction="@SpaceDirection.Vertical" Style="width: 100%;">
+                        <Button @onclick='async () => await ShowNotif("success", "Success", "Operation successful!")'>Success Notification</Button>
+                        <Button @onclick='async () => await ShowNotif("info", "Info", "Information message.")'>Info Notification</Button>
+                        <Button @onclick='async () => await ShowNotif("warning", "Warning", "Be careful!")'>Warning Notification</Button>
+                        <Button @onclick='async () => await ShowNotif("error", "Error", "An error occurred!")'>Error Notification</Button>
+                    </Space>
+                </div>
+            </TabPane>
+
+            <TabPane Tab="Tooltip & Popover" Key="9">
+                <div style="padding: 24px;">
+                    <h3>Tooltips</h3>
+                    <Space>
+                        <Tooltip Title="Hello Ant Design!">
+                            <Button>Hover me</Button>
+                        </Tooltip>
+                        <Tooltip Title="Top placement" Placement="Placement.Top">
+                            <Button>Top</Button>
+                        </Tooltip>
+                        <Tooltip Title="Bottom placement" Placement="Placement.Bottom">
+                            <Button>Bottom</Button>
+                        </Tooltip>
+                    </Space>
+                    <Divider />
+                    <h3>Popovers</h3>
+                    <Space>
+                        <Popover Title="Popover Title" Content="This is popover content.">
+                            <Button>Click me</Button>
+                        </Popover>
+                        <Popover Content="Simple popover">
+                            <Button>Simple Popover</Button>
+                        </Popover>
+                    </Space>
+                </div>
+            </TabPane>
+        </Tabs>
+    </div>
+</div>
+
+@code {
+    private string Username = "";
+    private string Email = "";
+    private string Password = "";
+    private int? Age = null;
+    private string Country = "";
+    private bool Subscribe = false;
+    private bool IsModalVisible = false;
+    private bool IsDrawerVisible = false;
+    private int ProgressValue = 50;
+    private List<UserRecord> Users = new();
+    private FormModel FormData = new();
+
+    protected override void OnInitialized()
+    {
+        Users = new List<UserRecord>
+        {
+            new UserRecord { Name = "John Doe", Email = "john@example.com", Age = 28, Status = "Active" },
+            new UserRecord { Name = "Jane Smith", Email = "jane@example.com", Age = 32, Status = "Active" },
+            new UserRecord { Name = "Bob Johnson", Email = "bob@example.com", Age = 45, Status = "Inactive" },
+            new UserRecord { Name = "Alice Williams", Email = "alice@example.com", Age = 26, Status = "Active" },
+            new UserRecord { Name = "Charlie Brown", Email = "charlie@example.com", Age = 35, Status = "Active" },
+        };
+    }
+
+    private void ShowModal() => IsModalVisible = true;
+    private void HandleModalOk()
+    {
+        IsModalVisible = false;
+        Message.Success("Modal confirmed!");
+    }
+    private void HandleModalCancel() => IsModalVisible = false;
+
+    private void ShowDrawer() => IsDrawerVisible = true;
+    private void HandleDrawerClose() => IsDrawerVisible = false;
+
+    private async Task ShowNotif(string type, string title, string message)
+    {
+        var notificationType = type switch
+        {
+            "success" => NotificationType.Success,
+            "info" => NotificationType.Info,
+            "warning" => NotificationType.Warning,
+            "error" => NotificationType.Error,
+            _ => NotificationType.Info
+        };
+
+        await Notification.Open(new NotificationConfig
+        {
+            Message = title,
+            Description = message,
+            NotificationType = notificationType,
+            Duration = 4.5
+        });
+    }
+
+    public class UserRecord
+    {
+        public string Name { get; set; }
+        public string Email { get; set; }
+        public int Age { get; set; }
+        public string Status { get; set; }
+    }
+
+    public class FormModel
+    {
+        public string Username { get; set; } = "";
+        public string Email { get; set; } = "";
+        public string Password { get; set; } = "";
+        public int? Age { get; set; }
+        public string Country { get; set; } = "";
+        public bool Subscribe { get; set; }
+    }
+}

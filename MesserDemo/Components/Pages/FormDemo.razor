@@ -144,7 +144,7 @@
                             <!-- Years of Experience -->
                             <div class="mb-3">
                                 <label for="experience" class="form-label">Years of Experience</label>
-                                <InputNumber id="experience" class="form-control" 
+                                <Microsoft.AspNetCore.Components.Forms.InputNumber id="experience" class="form-control" 
                                     @bind-Value="formModel.YearsOfExperience" min="0" max="70" />
                                 <ValidationMessage For="@(() => formModel.YearsOfExperience)" class="text-danger small" />
                             </div>
@@ -152,7 +152,7 @@
                             <!-- Annual Salary -->
                             <div class="mb-3">
                                 <label for="salary" class="form-label">Annual Salary ($)</label>
-                                <InputNumber id="salary" class="form-control" 
+                                <Microsoft.AspNetCore.Components.Forms.InputNumber id="salary" class="form-control" 
                                     @bind-Value="formModel.AnnualSalary" min="0" />
                                 <ValidationMessage For="@(() => formModel.AnnualSalary)" class="text-danger small" />
                             </div>

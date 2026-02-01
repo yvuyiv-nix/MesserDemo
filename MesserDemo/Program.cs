@@ -2,12 +2,15 @@ using Fluxor;
 using MesserDemo.Components;
 using MesserDemo.Services;
 using Microsoft.AspNetCore.Authorization;
+using AntDesign;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+builder.Services.AddAntDesign();
 
 builder.Services.AddScoped<DashboardStateService>();
 builder.Services.AddScoped<IMarketDataService, FakeMarketDataService>();
